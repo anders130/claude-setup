@@ -66,12 +66,12 @@ in {
             })
             cfg.accounts
             ++ lib.concatLists (lib.mapAttrsToList (name: account:
-                lib.mapAttrsToList (var: _: {
-                    assertion = import ./_lib/identifier.nix var;
-                    message = ''programs.claude-setup.accounts.${name}: "${var}" is not a valid variable name'';
-                })
-                account.command.env)
-            cfg.accounts);
+                    lib.mapAttrsToList (var: _: {
+                        assertion = import ./_lib/identifier.nix var;
+                        message = ''programs.claude-setup.accounts.${name}: "${var}" is not a valid variable name'';
+                    })
+                    account.command.env)
+                cfg.accounts);
         home.packages = lib.mapAttrsToList command cfg.accounts;
     };
 }

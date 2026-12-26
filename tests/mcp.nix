@@ -38,14 +38,15 @@
     normalize = s:
         s
         // {
-            secrets = pkgs.lib.mapAttrs (_: secret:
-                {
-                    "in" = "header";
-                    prefix = "";
-                    as = "env";
-                }
-                // secret)
-            s.secrets;
+            secrets =
+                pkgs.lib.mapAttrs (_: secret:
+                    {
+                        "in" = "header";
+                        prefix = "";
+                        as = "env";
+                    }
+                    // secret)
+                s.secrets;
         };
     failed = s:
         map (a: a.message) (

@@ -7,10 +7,11 @@
     inherit (final) lib;
     src = sources.claude-plugins-official;
     entries = (lib.importJSON "${src}/.claude-plugin/marketplace.json").plugins;
-    local = lib.filter (
-        e: builtins.isString (e.source or null) && lib.hasPrefix "./plugins/" e.source
-    )
-    entries;
+    local =
+        lib.filter (
+            e: builtins.isString (e.source or null) && lib.hasPrefix "./plugins/" e.source
+        )
+        entries;
     packages = with final; {
         hookify = [python3];
         claude-security = [python3];

@@ -1,9 +1,9 @@
-{final, ...}: extensions: {
+{final, ...}: extensions: let
+    specify = final.llm-agents.spec-kit.overrideAttrs {dontCheckPythonMetadata = true;};
+in {
     name = "speckit";
-    packages = with final; [bash git jq llm-agents.spec-kit];
-    src = let
-        specify = final.llm-agents.spec-kit;
-    in
+    packages = with final; [bash git jq specify];
+    src =
         final.runCommand "claude-plugin-speckit"
         {
             nativeBuildInputs = [

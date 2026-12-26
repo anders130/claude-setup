@@ -61,11 +61,12 @@ in {
                 })
                 owned) (lib.attrValues cfg.accounts);
 
-        home.activation = lib.mapAttrs' (name: account:
-            lib.nameValuePair "claudeSetup-${name}" (lib.hm.dag.entryAfter ["linkGeneration"] ''
-                run ${sync} "$HOME"/${lib.escapeShellArg account.dir} ${(pkgs.formats.json {}).generate "claude-setup-${name}.json" account.sync} \
-                    || warnEcho "claude-setup: account ${name} was not synced"
-            ''))
-        cfg.accounts;
+        home.activation =
+            lib.mapAttrs' (name: account:
+                lib.nameValuePair "claudeSetup-${name}" (lib.hm.dag.entryAfter ["linkGeneration"] ''
+                    run ${sync} "$HOME"/${lib.escapeShellArg account.dir} ${(pkgs.formats.json {}).generate "claude-setup-${name}.json" account.sync} \
+                        || warnEcho "claude-setup: account ${name} was not synced"
+                ''))
+            cfg.accounts;
     };
 }
