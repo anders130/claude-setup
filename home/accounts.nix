@@ -11,7 +11,7 @@
         pkgs.writeShellScriptBin "claude-${name}" ''
             export CLAUDE_CONFIG_DIR="$HOME"/${lib.escapeShellArg account.dir}
             export CLAUDE_SETUP_ACCOUNT=${lib.escapeShellArg name}
-            ${lib.optionalString (account.command.path != []) ''export PATH=${lib.escapeShellArg (lib.makeBinPath account.command.path)}''${PATH:+:$PATH}''}
+            ${lib.optionalString (account.command.path != []) ''export PATH=''${PATH:+$PATH:}${lib.escapeShellArg (lib.makeBinPath account.command.path)}''}
             ${lib.concatStrings (lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}\n") account.command.env)}
             exec ${lib.getExe' cfg.package "claude"} "$@"
         '';
