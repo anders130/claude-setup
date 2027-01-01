@@ -42,3 +42,9 @@ Every option except `enable`, `package` and `accounts` also exists per account a
 Activation merges into `~/<dir>`: declared settings, plugins and status line into `settings.json`, the marketplace into `plugins/known_marketplaces.json`, declared MCP servers into `.claude.json`. Your own `/config` and `/mcp` changes stay. Secrets are read from their files at use, never stored.
 
 `browser` opens the `http`/`https` links Claude opens (login, artifacts) in the given command instead of the default browser, through an `xdg-open` that only that account's `claude-<name>` sees.
+
+## Image paste over SSH
+
+`remotePaste.enable = true;` (or per account) puts a `wl-paste` in front of the system one, so pasting a screenshot into `claude-<name>` over SSH reads the clipboard of the machine you type on. Inside tmux it follows the most recently active client. Without SSH it reads the local Wayland clipboard. `WAYLAND_DISPLAY` defaults to `wayland-1` so Claude tries to paste at all.
+
+Requirements: the machine running Claude can `ssh` back to your client with a key (no prompts; `BatchMode`, new host keys accepted), and the client runs sshd and has `wl-clipboard`. `remotePaste.sshAuthSock` names an agent socket (absolute, or relative to `$XDG_RUNTIME_DIR`, e.g. `keyring/ssh`) used when `SSH_AUTH_SOCK` isn't a live socket.

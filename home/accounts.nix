@@ -13,7 +13,7 @@
             export CLAUDE_SETUP_ACCOUNT=${lib.escapeShellArg name}
             ${lib.optionalString (account.command.first != []) "export PATH=${lib.escapeShellArg (lib.makeBinPath account.command.first)}\${PATH:+:\$PATH}"}
             ${lib.optionalString (account.command.path != []) ''export PATH=''${PATH:+$PATH:}${lib.escapeShellArg (lib.makeBinPath account.command.path)}''}
-            ${lib.concatStrings (lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}\n") account.command.env)}
+            ${lib.concatStrings (lib.mapAttrsToList (k: v: "export ${k}=${lib.escapeShellArg v}\n") account.command.env ++ lib.mapAttrsToList (k: v: "export ${k}=\${${k}:-${lib.escapeShellArg v}}\n") account.command.defaults)}
             exec ${lib.getExe' cfg.package "claude"} "$@"
         '';
 in {
@@ -48,6 +48,11 @@ in {
                             internal = true;
                         };
                         env = mkOption {
+                            type = types.attrsOf types.str;
+                            default = {};
+                            internal = true;
+                        };
+                        defaults = mkOption {
                             type = types.attrsOf types.str;
                             default = {};
                             internal = true;
