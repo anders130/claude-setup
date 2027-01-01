@@ -28,7 +28,10 @@ inputs.claude-setup.url = "path:/home/jesse/Projects/Private/claude-setup";
         statusline = ["account" "model" "context" "tokens" "limits" "branch"];
         accounts = {
             private.dir = ".claude-personal";
-            work.settings.model = "opus";
+            work = {
+                settings.model = "opus";
+                browser = ["firefox" "-P" "work"];
+            };
         };
     };
 }
@@ -37,3 +40,5 @@ inputs.claude-setup.url = "path:/home/jesse/Projects/Private/claude-setup";
 Every option except `enable`, `package` and `accounts` also exists per account and adds to the shared value: named entries replace, lists append, settings merge.
 
 Activation merges into `~/<dir>`: declared settings, plugins and status line into `settings.json`, the marketplace into `plugins/known_marketplaces.json`, declared MCP servers into `.claude.json`. Your own `/config` and `/mcp` changes stay. Secrets are read from their files at use, never stored.
+
+`browser` opens the `http`/`https` links Claude opens (login, artifacts) in the given command instead of the default browser, through an `xdg-open` that only that account's `claude-<name>` sees.

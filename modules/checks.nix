@@ -17,6 +17,7 @@
             sync = import ../tests/sync.nix args;
             mcp = import ../tests/mcp.nix args;
             statusline = import ../tests/statusline.nix args;
+            browser = import ../tests/browser.nix args;
         };
     };
 }
