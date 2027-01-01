@@ -39,6 +39,37 @@
             };
         }
     );
+    before = pkgs.writeText "plan-before.json" (
+        builtins.toJSON {
+            settings = {
+                theme = "dark";
+                model = "opus";
+                permissions.allow = ["Bash(x)"];
+                env = {
+                    A = "1";
+                    B = "2";
+                };
+            };
+            plugins = [];
+            marketplace = null;
+            deny = ["mcp__gone"];
+            mcpServers = {};
+            statusLine = {
+                type = "command";
+                command = "generated";
+            };
+        }
+    );
+    after = pkgs.writeText "plan-after.json" (
+        builtins.toJSON {
+            settings.env.A = "1";
+            plugins = [];
+            marketplace = null;
+            deny = [];
+            mcpServers = {};
+            statusLine = null;
+        }
+    );
 in
     pkgs.runCommand "claude-setup-sync" {nativeBuildInputs = [pkgs.jq];} ''
               s=${pkgs.lib.getExe (import ../home/sync/_package.nix pkgs)}
@@ -118,6 +149,28 @@ in
               jq -e '.model == "x" and .theme == "dark"' $d/settings.json || fail link content
               jq -e '.mcpServers.nixos.command == "/bin/mcp-nixos"' $d/.claude.json || fail dangling link
               [ "$(cat $TMPDIR/ro.json)" = '{"theme":"light","model":"x"}' ] || fail link target changed
+        d=$TMPDIR/removed
+        mkdir -p $d
+        echo '{"mine":1,"permissions":{"ask":["y"],"deny":["Read(.env)"]}}' > $d/settings.json
+        $s $d ${before}
+        jq -e '.theme == "dark" and .permissions.deny == ["Read(.env)","mcp__gone"] and .statusLine.command == "generated"' $d/settings.json || fail removed before
+        jq '.model = "sonnet"' $d/settings.json > $TMPDIR/edited && cat $TMPDIR/edited > $d/settings.json
+        $s $d ${after}
+        jq -e '. == {"mine":1,"model":"sonnet","permissions":{"ask":["y"],"deny":["Read(.env)"]},"env":{"A":"1"}}' $d/settings.json || fail "removed after: $(cat $d/settings.json)"
+
+        d=$TMPDIR/upgrade
+        mkdir -p $d
+        echo '{"theme":"dark","permissions":{"deny":["mcp__gone"]}}' > $d/settings.json
+        echo '{"mcpServers":[]}' > $d/claude-setup.json
+        $s $d ${after}
+        jq -e '.theme == "dark" and .permissions.deny == ["mcp__gone"]' $d/settings.json || fail upgrade removed unknown keys
+        d=$TMPDIR/retyped
+        $s $d ${before}
+        jq '.env = "mine"' $d/settings.json > $TMPDIR/edited && cat $TMPDIR/edited > $d/settings.json
+        $s $d ${noPlugins}
+        jq -e '.env == "mine" and (has("theme") | not)' $d/settings.json || fail retyped
+
+
 
               touch $out
     ''
