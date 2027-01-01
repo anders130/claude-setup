@@ -48,3 +48,7 @@ Activation merges into `~/<dir>`: declared settings, plugins and status line int
 `remotePaste.enable = true;` (or per account) puts a `wl-paste` in front of the system one, so pasting a screenshot into `claude-<name>` over SSH reads the clipboard of the machine you type on. Inside tmux it follows the most recently active client. Without SSH it reads the local Wayland clipboard. `WAYLAND_DISPLAY` defaults to `wayland-1` so Claude tries to paste at all.
 
 Requirements: the machine running Claude can `ssh` back to your client with a key (no prompts; `BatchMode`, new host keys accepted), and the client runs sshd and has `wl-clipboard`. `remotePaste.sshAuthSock` names an agent socket (absolute, or relative to `$XDG_RUNTIME_DIR`, e.g. `keyring/ssh`) used when `SSH_AUTH_SOCK` isn't a live socket.
+
+## Status line
+
+Labels, times and names are dim; judged values are dim (low), green (normal), yellow (warn) or red (bad). Context is judged by tokens in it (`statuslineStyle.context`, default 50k / 90k / 130k), limits by pace: the use the window would end at if you keep going (`statuslineStyle.limits`, default 70 / 100 / 130 %, red from 90 % used). Colors are SGR codes in `statuslineStyle.colors`. Per account, `statuslineStyle` overrides single values.

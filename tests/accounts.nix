@@ -13,6 +13,7 @@
                 ];
                 skills.hello = "---\nname: hello\ndescription: x\n---\nhi";
                 rules.style = "Be brief.";
+                statuslineStyle.context.warn = 80000;
                 accounts.private.settings.statusLine = {
                     type = "command";
                     command = "x";
@@ -20,6 +21,7 @@
                 accounts.work = {
                     dir = ".claude-w";
                     packages = [pkgs.jq];
+                    statuslineStyle.colors.normal = "34";
                 };
             };
         }
@@ -56,7 +58,7 @@ in
         test -f $mp/plugins/superpowers/skills/brainstorming/SKILL.md
         ${pkgs.jq}/bin/jq -e '.statusLine.type == "command" and (.statusLine.command | test("/bin/claude-setup-statusline /nix/store/.*-claude-setup-statusline-work.json$"))' $plan
         parts=$(${pkgs.jq}/bin/jq -r '.statusLine.command | split(" ")[1]' $plan)
-        ${pkgs.jq}/bin/jq -e '. == ["account","model","context","tokens","limits"]' $parts
+        ${pkgs.jq}/bin/jq -e '.parts == ["account","model","context","tokens","limits"] and .style.colors.normal == "34" and .style.colors.warn == "33" and .style.context.warn == 80000 and .style.limits.full == 90' $parts
         ${pkgs.jq}/bin/jq -e '.settings.statusLine.command == "x"' $(planOf .claude-private)
         touch $out
     ''
